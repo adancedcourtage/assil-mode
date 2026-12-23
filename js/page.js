@@ -7,6 +7,10 @@
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
 
   var NOMS = { noir: 'Noir', brique: 'Brique', ecru: 'Écru chiné' };
+  var NOMS_AR = { noir: 'أسود', brique: 'آجُرّي', ecru: 'عاجي مُبرقَش' };
+  var lang = 'fr';
+  function nom(c) { return lang === 'ar' ? NOMS_AR[c] : NOMS[c]; }
+  function court(c) { return lang === 'ar' ? NOMS_AR[c] : (c === 'ecru' ? 'Écru' : NOMS[c]); }
   var VOILE = { noir: ['#0b0c0e', '#f2eee6'], brique: ['#6e2c1f', '#fff3ea'], ecru: ['#e6e3d9', '#1d1e18'] };
   var THEME = { noir: '#0b0c0e', brique: '#3a1712', ecru: '#e6e3d9' };
 
@@ -26,6 +30,7 @@
     return { src: p + '345.webp', srcset: p + '215.webp 215w, ' + p + '345.webp 345w, ' + p + '546.webp 546w' };
   }
   function altText(color, vue) {
+    if (lang === 'ar') return 'الطقم بلون ' + NOMS_AR[color] + (vue === 'dos' ? ' من الخلف: القبّعة وقَصّة التنورة' : ' من الأمام: هودي بقبّعة وتنورة طويلة واسعة');
     return 'Ensemble ' + NOMS[color].toLowerCase() + ' porté de ' + vue +
       (vue === 'dos' ? ', capuche et coupe de la jupe' : ', sweat à capuche et jupe longue évasée');
   }
@@ -42,10 +47,10 @@
   function apply(color) {
     root.setAttribute('data-color', color);
     requestAnimationFrame(function () { pickStep(); }); /* finitions de la nouvelle couleur */
-    geant.textContent = NOMS[color] === 'Écru chiné' ? 'Écru' : NOMS[color];
+    geant.textContent = court(color); deuxVues(color);
     setFigure(color, state.vue);
     $$('.resume .pastille img, .collante .pastille img').forEach(function (im) { im.src = 'img/tissu-' + color + '-160.webp'; });
-    $$('.choisi').forEach(function (el) { el.textContent = NOMS[color]; });
+    $$('.choisi').forEach(function (el) { el.textContent = nom(color); });
     $$('.lune').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === color)); });
     var meta = $('meta[name="theme-color"]'); if (meta) meta.content = THEME[color];
   }
@@ -55,14 +60,17 @@
   function tailleChoisie() { var t = tailleRadios.filter(function (r) { return r.checked; })[0]; return t ? t.value : ''; }
   function majLiens(color) {
     var t = tailleChoisie();
-    var msg = 'Bonjour Assil Mode, je souhaite commander l\'ensemble sweat à capuche et jupe longue, couleur ' + NOMS[color] +
+    var msg = lang === 'ar'
+      ? 'السلام عليكم Assil Mode، أرغب في طلب طقم الهودي والتنورة الطويلة، اللون: ' + NOMS_AR[color] +
+        (t ? '، المقاس: ' + t + '. هل يمكنكم تأكيد السعر والتوصيل؟' : '. هل يمكنكم تأكيد السعر والمقاسات والتوصيل؟')
+      : 'Bonjour Assil Mode, je souhaite commander l\'ensemble sweat à capuche et jupe longue, couleur ' + NOMS[color] +
       (t ? ', taille ' + t + '. Pouvez-vous me confirmer le prix et la livraison ?'
          : '. Pouvez-vous me confirmer le prix, les tailles et la livraison ?');
     var url = baseUrl.split('?')[0] + '?text=' + encodeURIComponent(msg);
     links.forEach(function (a) { a.href = url; });
   }
   tailleRadios.forEach(function (r) {
-    r.addEventListener('change', function () { majLiens(state.color); annonce.textContent = 'Taille ' + r.value; });
+    r.addEventListener('change', function () { majLiens(state.color); annonce.textContent = (lang === 'ar' ? 'المقاس ' : 'Taille ') + r.value; });
   });
 
   function select(color, opts) {
@@ -78,7 +86,7 @@
     if (!opts.animate || calm.matches) {
       apply(color);
       if (window.AssilMonde) window.AssilMonde.go(color);
-      if (opts.animate) annonce.textContent = 'Couleur ' + NOMS[color];
+      if (opts.animate) annonce.textContent = (lang === 'ar' ? 'اللون ' : 'Couleur ') + nom(color);
       return;
     }
     var ox = opts.x == null ? innerWidth / 2 : opts.x, oy = opts.y == null ? innerHeight / 2 : opts.y;
@@ -87,7 +95,7 @@
     passage.style.setProperty('--fx', ox + 'px'); passage.style.setProperty('--fy', oy + 'px');
     passage.style.setProperty('--pbg', VOILE[color][0]); passage.style.setProperty('--pink', VOILE[color][1]);
     passage.style.backgroundImage = 'url(img/tissu-' + color + '.webp)';
-    passage.firstElementChild.textContent = NOMS[color] === 'Écru chiné' ? 'Écru' : NOMS[color];
+    passage.firstElementChild.textContent = court(color);
     passage.classList.remove('ferme');
     void passage.offsetWidth;
     passage.classList.add('ouvre');
@@ -97,7 +105,7 @@
       if (window.AssilMonde) window.AssilMonde.go(color, ox / innerWidth, oy / innerHeight);
       passage.classList.remove('ouvre');
       passage.classList.add('ferme');
-      annonce.textContent = 'Couleur ' + NOMS[color];
+      annonce.textContent = (lang === 'ar' ? 'اللون ' : 'Couleur ') + nom(color);
       setTimeout(function () { if (token === state.token) passage.classList.remove('ferme'); }, 470);
     });
   }
@@ -124,7 +132,72 @@
       select(b.dataset.c, { animate: true, hash: true, x: d.left + d.width / 2, y: d.top + d.height / 2 });
     });
   });
+  /* Face et dos côte à côte : suivent la couleur choisie */
+  function deuxVues(color) {
+    ['face', 'dos'].forEach(function (v) {
+      var im = document.querySelector('.v-' + v); if (!im) return;
+      var p = 'img/' + color + '-' + v + '-cut-';
+      im.srcset = p + '215.webp 215w, ' + p + '345.webp 345w, ' + p + '546.webp 546w'; im.src = p + '345.webp';
+      im.alt = lang === 'ar' ? 'الطقم بلون ' + NOMS_AR[color] + (v === 'face' ? ' من الأمام' : ' من الخلف')
+                             : 'Ensemble ' + NOMS[color].toLowerCase() + ' porté de ' + v;
+    });
+  }
+
+  /* ——— Français / arabe ——— */
+  var AR = window.ASSIL_AR || { t: {}, a: {} }, orig = new Map(), origAttr = new Map();
+  var TITRE_FR = document.title, DESC = document.querySelector('meta[name="description"]'), DESC_FR = DESC ? DESC.content : '';
+  function textes(rt) {
+    var w = document.createTreeWalker(rt, NodeFilter.SHOW_TEXT, { acceptNode: function (n) {
+      var p = n.parentNode;
+      if (!p || /^(SCRIPT|STYLE|NOSCRIPT)$/.test(p.nodeName) || p.closest('svg, .geant, .passage, .choisi, .langue, [aria-live]')) return NodeFilter.FILTER_REJECT;
+      return n.nodeValue.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT; } });
+    var out = []; while (w.nextNode()) out.push(w.currentNode); return out;
+  }
+  var manque = [];
+  function traduire(l) {
+    manque = [];
+    textes(document.body).forEach(function (n) {
+      if (!orig.has(n)) orig.set(n, n.nodeValue);
+      var fr = orig.get(n), cle = fr.trim().replace(/\s+/g, ' ');
+      if (l === 'ar' && AR.t[cle] == null) manque.push(cle);
+      n.nodeValue = l === 'ar' && AR.t[cle] != null ? fr.match(/^\s*/)[0] + AR.t[cle] + fr.match(/\s*$/)[0] : fr;
+    });
+    document.querySelectorAll('[alt], [aria-label]').forEach(function (el) {
+      if (el.closest('.langue') || el.classList.contains('v-face') || el.classList.contains('v-dos') || el.classList.contains('mannequin')) return;
+      ['alt', 'aria-label'].forEach(function (a) {
+        if (!el.hasAttribute(a)) return;
+        if (!origAttr.has(el)) origAttr.set(el, {});
+        var o = origAttr.get(el); if (!(a in o)) o[a] = el.getAttribute(a);
+        if (l === 'ar' && o[a] && AR.a[o[a]] == null) manque.push('@' + o[a]);
+        el.setAttribute(a, l === 'ar' && AR.a[o[a]] != null ? AR.a[o[a]] : o[a]);
+      });
+    });
+    window.__manque = manque;
+  }
+  var btnLangue = document.querySelector('.langue');
+  function setLang(l, save) {
+    if (l !== 'ar') l = 'fr';
+    lang = l;
+    root.lang = l; root.dir = l === 'ar' ? 'rtl' : 'ltr';
+    traduire(l);
+    document.title = l === 'ar' ? AR.titre : TITRE_FR;
+    if (DESC) DESC.content = l === 'ar' ? AR.desc : DESC_FR;
+    if (btnLangue) {
+      btnLangue.innerHTML = l === 'ar' ? '<span class="long">Français</span><span class="court">FR</span>' : '<span class="long">العربية</span><span class="court">ع</span>';
+      btnLangue.lang = l === 'ar' ? 'fr' : 'ar';
+      btnLangue.setAttribute('aria-label', l === 'ar' ? 'Version française' : 'النسخة العربية');
+    }
+    if (save) { try { localStorage.setItem('assil-langue', l); } catch (e) {} }
+    select(state.color, { force: true });
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 30);
+  }
+  if (btnLangue) btnLangue.addEventListener('click', function () { setLang(lang === 'ar' ? 'fr' : 'ar', true); });
+  var demande = (location.search.match(/[?&]lang=(ar|fr)/) || [])[1], memo = null;
+  try { memo = localStorage.getItem('assil-langue'); } catch (e) {}
+  if (demande) { try { localStorage.setItem('assil-langue', demande); } catch (e) {} }
+
   readHash();
+  if ((demande || memo) === 'ar') setLang('ar', false);
   window.addEventListener('hashchange', readHash);
   window.addEventListener('pageshow', readHash);
 

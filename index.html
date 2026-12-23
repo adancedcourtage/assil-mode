@@ -394,6 +394,7 @@
     /* Téléphone à l'horizontale : barre compacte à gauche, le choix Face/Dos reste libre à droite */
     @media (orientation: landscape) and (max-height: 500px) {
       .collante { left: max(8px, env(safe-area-inset-left)); right: auto; width: min(420px, 55vw) }
+      .scene { height: calc(100svh - 8px) !important; min-height: 300px }
     }
 
     /* ——— Passage d'un monde à l'autre ——— */
@@ -417,15 +418,27 @@
       .collante .pastille { display: none }
     }
     /* Téléphone : le produit, les couleurs, les tailles et le bouton tiennent dans le premier écran */
+    /* Téléphone : le vêtement d'abord, en grand, sans rien par-dessus ; face/dos sous la photo ; plus d'air */
     @media (max-width: 559px) {
-      .scene { height: clamp(290px, calc(100svh - 385px), 56svh) }
-      .achat { gap: 12px; padding-block: 20px }
+      .hero { padding-top: calc(64px + env(safe-area-inset-top)); padding-bottom: 40px }
+      .scene { --h: max(420px, calc(100svh - 64px - 196px)); height: var(--h); overflow: visible }
+      .flotte { height: calc(var(--h) - 8px); width: calc((var(--h) - 8px) * 546 / 1424) }
+      .tete .nav-fin { display: none }
+      .geant { inset: 4% 0 auto; opacity: .13; font-size: clamp(6rem, 34vw, 12rem) }
+      .js .cordon, .js .embout { display: none }
+      .vue { right: auto; left: 50%; translate: -50% 0; bottom: -64px }
+      .vue label { min-width: 92px; font-size: 1rem }
+      .js .glisse { display: block; position: absolute; left: 0; right: 0; bottom: -96px; margin: 0 }
+      .achat { margin: 120px 16px 0; gap: 18px; padding: 28px 22px 26px }
+      .achat .coupe, .achat .mention { line-height: 1.6 }
+      .finitions { padding-top: 120px }
+      .collante { bottom: calc(10px + var(--hem)) }
+    }
+    @media (max-width: 559px) and (max-height: 640px) {
+      .scene { --h: max(340px, calc(100svh - 64px - 186px)) }
     }
     /* Petit écran (320x568) : la photo se resserre pour que le bouton tienne, la barre du bas ne cache plus les tailles */
-    @media (max-width: 559px) and (max-height: 640px) {
-      .scene { height: clamp(210px, calc(100svh - 360px), 56svh) }
-      .achat { gap: 10px; padding-block: 14px }
-    }
+
     @media (max-width: 399px) {
       .tete .wa { font-size: 0; gap: 0 }   /* icône seule, le nom reste lu par les lecteurs d'écran */
       .tete .wa svg { width: 24px; height: 24px }
@@ -468,6 +481,34 @@
       .commande, .vue :checked + label { border: 2px solid ButtonText }
       .choix :checked + label .pastille { outline: 3px solid Highlight }
     }
+
+    /* ——— Indication de glissement (téléphone) ——— */
+    .glisse { display: none; text-align: center; margin-top: 10px; font-size: .875rem; color: var(--ink); opacity: .88 }
+    .no-js .glisse { display: none }
+    /* ——— Face et dos côte à côte ——— */
+    .deux-vues { position: relative; z-index: 1; padding: clamp(72px, 12vw, 140px) var(--gutter) 0 }
+    .deux-vues h2 { font-size: clamp(2.2rem, 8vw, 5rem); line-height: .95; letter-spacing: -.06em; font-weight: 250 }
+    .deux-vues h2 b { font-weight: 800 }
+    .vues2 { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(12px, 3vw, 40px); margin: 28px auto 0; max-width: 900px }
+    .vues2 figure { margin: 0; border-radius: 999px 999px 20px 20px; background: var(--plate); color: var(--plate-ink); overflow: hidden; padding: 18px 8px 0; display: grid }
+    .vues2 img { width: 100%; height: auto; aspect-ratio: 546 / 1424; max-height: 78svh; object-fit: contain }
+    @media (min-width: 560px) { .vues2 { max-width: calc(66svh * .77 + 80px) } }
+    .vues2 figcaption { text-align: center; padding: 12px 0 16px; font-weight: 700 }
+    /* ——— Choix de la langue ——— */
+    .langue { display: none; align-items: center; justify-content: center; min-height: 44px; min-width: 44px; padding: 0 12px;
+      border-radius: 999px; border: 1.5px solid currentColor; background: transparent; color: inherit; font: inherit; font-weight: 700; cursor: pointer }
+    .js .langue { display: inline-flex }
+    .langue .court { display: none }
+    @media (max-width: 399px) { .langue .long { display: none } .langue .court { display: inline } .langue { padding: 0 8px } }
+    /* ——— Arabe ——— */
+    :root[lang="ar"] body, :root[lang="ar"] button, :root[lang="ar"] .passage span {
+      font-family: "SF Arabic", "Geeza Pro", "Noto Sans Arabic", "Noto Naskh Arabic", "Segoe UI", Tahoma, sans-serif }
+    :root[lang="ar"] *, :root[lang="ar"] *::before { letter-spacing: 0 !important }
+    :root[lang="ar"] h1, :root[lang="ar"] .titre-geant, :root[lang="ar"] .matieres h2, :root[lang="ar"] .deux-vues h2 { line-height: 1.25 }
+    :root[lang="ar"] .titre-geant { font-size: clamp(2.8rem, 12vw, 8rem) }
+    :root[lang="ar"] .titre-geant b { padding-left: 0; padding-right: .5em }
+    :root[lang="ar"] .chapeau { text-align: left; margin: 18px auto 0 var(--gutter); padding-left: 0; padding-right: var(--gutter) }
+    :root[lang="ar"] .geant { font-size: clamp(5rem, 26vw, 22rem); line-height: 1.1 }
   </style>
 </head>
 <body>
@@ -490,6 +531,7 @@
       <!-- Logo : img/logo*.svg (ordinateur, tablette), img/logo-court*.svg (téléphone), img/logo-pile*.svg (moins de 390 px), img/favicon.svg -->
       <a class="marque" href="#ensemble"><picture class="l-fonce"><source media="(max-width: 389px)" srcset="img/logo-pile.svg"><source media="(max-width: 559px)" srcset="img/logo-court.svg"><img src="img/logo.svg" alt="Assil Mode, Original Brand" width="288" height="44"></picture><picture class="l-clair"><source media="(max-width: 389px)" srcset="img/logo-pile-clair.svg"><source media="(max-width: 559px)" srcset="img/logo-court-clair.svg"><img src="img/logo-clair.svg" alt="Assil Mode, Original Brand" width="288" height="44"></picture></a>
       <nav aria-label="Navigation principale">
+        <button class="langue" type="button" lang="ar" aria-label="النسخة العربية"><span class="long">العربية</span><span class="court">ع</span></button>
         <a class="nav-fin" href="#finitions">Finitions</a>
         <a href="#infos">Infos</a>
         <a class="wa" aria-label="WhatsApp" href="https://wa.me/212661198485?text=Bonjour%20Assil%20Mode%2C%20je%20souhaite%20commander%20l%27ensemble%20sweat%20%C3%A0%20capuche%20et%20jupe%20longue%2C%20couleur%20Noir.%20Pouvez-vous%20me%20confirmer%20le%20prix%2C%20les%20tailles%20et%20la%20livraison%20%3F"><svg width="22" height="22" aria-hidden="true"><use href="#wa"/></svg>WhatsApp</a>
@@ -522,7 +564,7 @@
             <div class="pivot">
               <img class="mannequin" src="img/noir-face-cut-345.webp"
                    srcset="img/noir-face-cut-215.webp 215w, img/noir-face-cut-345.webp 345w, img/noir-face-cut-546.webp 546w"
-                   sizes="(min-width: 900px) 33vh, 21svh" width="546" height="1424"
+                   sizes="(min-width: 900px) 33vh, (max-width: 559px) 32svh, 21svh" width="546" height="1424"
                    alt="Ensemble noir porté de face, sweat à capuche et jupe longue évasée" fetchpriority="high">
             </div>
             <span class="ombre" aria-hidden="true"></span>
@@ -534,6 +576,7 @@
             <input type="radio" name="vue" value="dos" id="vue-dos">
             <label for="vue-dos">Dos</label>
           </fieldset>
+          <p class="glisse" aria-hidden="true">Glissez sur la photo pour voir le dos</p>
         </div>
 
         <div class="achat cuir">
@@ -559,6 +602,14 @@
           <a class="commande" href="https://wa.me/212661198485?text=Bonjour%20Assil%20Mode%2C%20je%20souhaite%20commander%20l%27ensemble%20sweat%20%C3%A0%20capuche%20et%20jupe%20longue%2C%20couleur%20Noir.%20Pouvez-vous%20me%20confirmer%20le%20prix%2C%20les%20tailles%20et%20la%20livraison%20%3F"><svg width="22" height="22" aria-hidden="true"><use href="#wa"/></svg>Commander sur WhatsApp</a>
           <p class="coupe">Tissu bouclé en relief. Le sweat est fendu sur les côtés. La jupe évasée se resserre à la taille par un élastique.</p>
           <p class="mention" id="mention">Visuels portés réalisés par IA à partir des photos du vêtement ; les détails montrent le vêtement réel.</p>
+        </div>
+      </section>
+
+      <section class="deux-vues" aria-labelledby="titre-vues">
+        <h2 id="titre-vues">De face, <b>de dos</b></h2>
+        <div class="vues2">
+          <figure><img class="v-face" src="img/noir-face-cut-345.webp" srcset="img/noir-face-cut-215.webp 215w, img/noir-face-cut-345.webp 345w, img/noir-face-cut-546.webp 546w" sizes="(min-width: 900px) 420px, 46vw" width="546" height="1424" loading="lazy" alt="Ensemble noir porté de face"><figcaption>Face</figcaption></figure>
+          <figure><img class="v-dos" src="img/noir-dos-cut-345.webp" srcset="img/noir-dos-cut-215.webp 215w, img/noir-dos-cut-345.webp 345w, img/noir-dos-cut-546.webp 546w" sizes="(min-width: 900px) 420px, 46vw" width="546" height="1424" loading="lazy" alt="Ensemble noir porté de dos"><figcaption>Dos</figcaption></figure>
         </div>
       </section>
 
@@ -732,6 +783,7 @@
   <p class="sr" role="status" aria-live="polite" id="annonce"></p>
 
   <script src="js/monde.js" defer></script>
+  <script src="js/ar.js" defer></script>
   <script src="js/page.js" defer></script>
 </body>
 </html>
